@@ -1,0 +1,43 @@
+# Hospital Bed Capacity Control – Justification Note
+
+## 1. Why use triggers?
+
+Triggers automatically execute when INSERT, UPDATE or DELETE operations happen.
+
+In this hospital application:
+- BEFORE INSERT prevents admission when a ward is full.
+- AFTER INSERT records new admissions and increases occupied beds.
+- AFTER UPDATE records changes using OLD and NEW.
+- AFTER DELETE records deleted admissions and decreases occupied beds.
+
+## 2. Why use CHECK constraints?
+
+CHECK constraints are suitable for simple validation, such as ensuring ward capacity is greater than zero and occupied beds do not exceed capacity.
+
+## 3. Why use stored procedures?
+
+Stored procedures are useful when multiple database operations must be performed together, such as checking bed availability and registering a patient.
+
+## 4. Why does MySQL not support INSTEAD OF triggers?
+
+MySQL supports BEFORE and AFTER triggers on tables, but not INSTEAD OF triggers.
+
+INSTEAD OF triggers are commonly used with views in other database systems.
+
+In MySQL, BEFORE triggers can validate or modify incoming values before the operation, while constraints enforce data integrity.
+
+## 5. Multi-row INSERT behaviour
+
+When a multi-row INSERT contains one admission that exceeds ward capacity, the BEFORE INSERT trigger raises an error.
+
+With InnoDB, the entire INSERT statement is rolled back, including previously processed rows in that same statement.
+
+## 6. JDBC testing
+
+The Java application connects to MySQL using JDBC.
+
+When an admission is attempted in a full ward, the trigger raises SQLSTATE 45000. JDBC catches the SQLException and displays the error message.
+
+## Conclusion
+
+Triggers help maintain hospital bed capacity and admission history automatically. They improve data consistency and prevent invalid admissions.
